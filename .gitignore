@@ -1,0 +1,26 @@
+# Environment & Secrets (NEVER commit these)
+.env
+.env.local
+.env.production
+frontend/.env
+backend/.env
+
+# Secure PDF uploads & backups
+backend/secure_uploads/
+*.dump
+*.sql.bak
+
+# Dependencies & Build outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

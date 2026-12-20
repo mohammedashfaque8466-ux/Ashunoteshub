@@ -1,0 +1,22 @@
+# Optional 1-click backend deployment blueprint for Render.com
+# (Host FastAPI on Render/Railway/Fly.io while frontend deploys to Vercel)
+services:
+  - type: web
+    name: ashustudy-hub-api
+    env: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: ENABLE_HSTS
+        value: "true"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: OLLAMA_BASE_URL
+        sync: false
