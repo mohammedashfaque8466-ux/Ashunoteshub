@@ -20,9 +20,11 @@ import { LoginPage } from "./pages/LoginPage";
 import { MockExamsPage } from "./pages/MockExamsPage";
 import { SecurityPage } from "./pages/SecurityPage";
 import { UsersPage } from "./pages/UsersPage";
+import { apiRequest } from "./services/api";
 import {
   AccountStatus,
   AuditLog,
+  MockExam,
   PageId,
   SecuritySettings,
   Semester,
@@ -57,63 +59,88 @@ export const App: React.FC = () => {
   const [activePage, setActivePage] = useState<PageId>("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const [users, setUsers] = useState<User[]>(() => loadSaved(STORAGE_KEYS.users, PREVIEW_USERS));
-  const [semesters, setSemesters] = useState<Semester[]>(() => loadSaved(STORAGE_KEYS.semesters, PREVIEW_SEMESTERS));
-  const [subjects, setSubjects] = useState<Subject[]>(() => loadSaved(STORAGE_KEYS.subjects, PREVIEW_SUBJECTS));
-  const [topics, setTopics] = useState<StudyTopic[]>(() => loadSaved(STORAGE_KEYS.topics, PREVIEW_TOPICS));
-  const [documents, setDocuments] = useState<StudyDocument[]>(PREVIEW_DOCUMENTS);
-  const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(() =>
-    loadSaved(STORAGE_KEYS.securitySettings, PREVIEW_SECURITY_SETTINGS)
+  const [users, setUsers] = useState<User[]>(() => (isLiveApi ? [] : loadSaved(STORAGE_KEYS.users, PREVIEW_USERS)));
+  const [semesters, setSemesters] = useState<Semester[]>(() =>
+    isLiveApi ? [] : loadSaved(STORAGE_KEYS.semesters, PREVIEW_SEMESTERS)
   );
-  const [auditLogs, setAuditLogs] = useState<AuditLog[]>(() => loadSaved(STORAGE_KEYS.auditLogs, PREVIEW_AUDIT_LOGS));
+  const [subjects, setSubjects] = useState<Subject[]>(() =>
+    isLiveApi ? [] : loadSaved(STORAGE_KEYS.subjects, PREVIEW_SUBJECTS)
+  );
+  const [topics, setTopics] = useState<StudyTopic[]>(() =>
+    isLiveApi ? [] : loadSaved(STORAGE_KEYS.topics, PREVIEW_TOPICS)
+  );
+  const [documents, setDocuments] = useState<StudyDocument[]>(() => (isLiveApi ? [] : PREVIEW_DOCUMENTS));
+  const [exams, setExams] = useState<MockExam[]>(() => (isLiveApi ? [] : PREVIEW_EXAMS));
+  const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(() =>
+    isLiveApi ? PREVIEW_SECURITY_SETTINGS : loadSaved(STORAGE_KEYS.securitySettings, PREVIEW_SECURITY_SETTINGS)
+  );
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>(() =>
+    isLiveApi ? [] : loadSaved(STORAGE_KEYS.auditLogs, PREVIEW_AUDIT_LOGS)
+  );
 
+  // Hydrate live PostgreSQL data when connected to FastAPI
   useEffect(() => {
+    if (!isLiveApi || !user) return;
+    let cancelled = false;
+
+    const loadLiveData = async () => {
+      try {
+        const [sems, subjs, docs, exList] = await Promise.all([
+          apiRequest<Semester[]>("/api/academics/semesters"),
+          apiRequest<Subject[]>("/api/academics/subjects"),
+          apiRequest<StudyDocument[]>("/api/documents"),
+          apiRequest<MockExam[]>("/api/exams"),
+        ]);
+        if (cancelled) return;
+        setSemesters(sems);
+        setSubjects(subjs);
+        setDocuments(docs);
+        setExams(exList);
+
+        const topicArrays = await Promise.all(
+          subjs.map((s) => apiRequest<StudyTopic[]>(`/api/academics/subjects/${s.id}/topics`))
+        );
+        if (!cancelled) setTopics(topicArrays.flat());
+
+        if (user.role === "super_admin" || user.role === "admin") {
+          const userList = await apiRequest<User[]>("/api/users");
+          if (!cancelled) setUsers(userList);
+        }
+        if (user.role === "super_admin") {
+          const [sec, logs] = await Promise.all([
+            apiRequest<SecuritySettings>("/api/security/settings"),
+            apiRequest<AuditLog[]>("/api/security/audit-logs"),
+          ]);
+          if (!cancelled) {
+            setSecuritySettings(sec);
+            setAuditLogs(logs);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load live API data:", err);
+      }
+    };
+
+    loadLiveData();
+    return () => {
+      cancelled = true;
+    };
+  }, [isLiveApi, user]);
+
+  // Persist Preview Mode edits locally
+  useEffect(() => {
+    if (isLiveApi) return;
     try {
       localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [users]);
-
-  useEffect(() => {
-    try {
       localStorage.setItem(STORAGE_KEYS.auditLogs, JSON.stringify(auditLogs));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [auditLogs]);
-
-  useEffect(() => {
-    try {
       localStorage.setItem(STORAGE_KEYS.securitySettings, JSON.stringify(securitySettings));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [securitySettings]);
-
-  useEffect(() => {
-    try {
       localStorage.setItem(STORAGE_KEYS.semesters, JSON.stringify(semesters));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [semesters]);
-
-  useEffect(() => {
-    try {
       localStorage.setItem(STORAGE_KEYS.subjects, JSON.stringify(subjects));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [subjects]);
-
-  useEffect(() => {
-    try {
       localStorage.setItem(STORAGE_KEYS.topics, JSON.stringify(topics));
     } catch {
       // ignore storage quota errors
     }
-  }, [topics]);
+  }, [isLiveApi, users, auditLogs, securitySettings, semesters, subjects, topics]);
 
   const handlePreviewRegister = (
     fullName: string,
@@ -187,10 +214,11 @@ export const App: React.FC = () => {
   }
 
   if (!user) {
-    return <LoginPage semesters={semesters} onPreviewRegister={handlePreviewRegister} />;
+    return <LoginPage semesters={semesters.length ? semesters : PREVIEW_SEMESTERS} onPreviewRegister={handlePreviewRegister} />;
   }
 
   const pushAudit = (action: string, severity: AuditLog["severity"] = "info", details: Record<string, unknown> = {}) => {
+    if (isLiveApi) return;
     setAuditLogs((prev) => [
       {
         id: `log-${Date.now()}`,
@@ -207,7 +235,15 @@ export const App: React.FC = () => {
   };
 
   // Semester CRUD
-  const handleAddSemester = (sem: { name: string; code: string }) => {
+  const handleAddSemester = async (sem: { name: string; code: string }) => {
+    if (isLiveApi) {
+      const created = await apiRequest<Semester>("/api/academics/semesters", {
+        method: "POST",
+        body: JSON.stringify({ ...sem, sort_order: semesters.length + 1 }),
+      });
+      setSemesters((prev) => [...prev, created]);
+      return;
+    }
     setSemesters((prev) => [
       ...prev,
       { id: `sem-${Date.now()}`, name: sem.name, code: sem.code, sort_order: prev.length + 1, is_active: true },
@@ -215,48 +251,90 @@ export const App: React.FC = () => {
     pushAudit("SEMESTER_CREATED", "info", sem);
   };
 
-  const handleUpdateSemester = (id: string, patch: { name: string; code: string }) => {
+  const handleUpdateSemester = async (id: string, patch: { name: string; code: string }) => {
+    if (isLiveApi) {
+      const updated = await apiRequest<Semester>(`/api/academics/semesters/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      setSemesters((prev) => prev.map((s) => (s.id === id ? updated : s)));
+      return;
+    }
     setSemesters((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
     pushAudit("SEMESTER_UPDATED", "info", { id, ...patch });
   };
 
   // Subject (Course) CRUD
-  const handleAddSubject = (newSubj: Omit<Subject, "id" | "is_published">) => {
+  const handleAddSubject = async (newSubj: Omit<Subject, "id" | "is_published">) => {
+    if (isLiveApi) {
+      const created = await apiRequest<Subject>("/api/academics/subjects", {
+        method: "POST",
+        body: JSON.stringify(newSubj),
+      });
+      setSubjects((prev) => [...prev, created]);
+      return;
+    }
     setSubjects((prev) => [...prev, { ...newSubj, id: `sub-${Date.now()}`, is_published: true }]);
     pushAudit("SUBJECT_CREATED", "info", { code: newSubj.code, title: newSubj.title });
   };
 
-  const handleUpdateSubject = (id: string, patch: Partial<Omit<Subject, "id">>) => {
+  const handleUpdateSubject = async (id: string, patch: Partial<Omit<Subject, "id">>) => {
+    if (isLiveApi) {
+      const updated = await apiRequest<Subject>(`/api/academics/subjects/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      setSubjects((prev) => prev.map((s) => (s.id === id ? updated : s)));
+      return;
+    }
     setSubjects((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
     pushAudit("SUBJECT_UPDATED", "info", { id, ...patch });
   };
 
-  const handleDeleteSubject = (id: string) => {
+  const handleDeleteSubject = async (id: string) => {
     const target = subjects.find((s) => s.id === id);
+    if (isLiveApi) {
+      await apiRequest(`/api/academics/subjects/${id}`, { method: "DELETE" });
+    }
     setSubjects((prev) => prev.filter((s) => s.id !== id));
     setTopics((prev) => prev.filter((t) => t.subject_id !== id));
     pushAudit("SUBJECT_DELETED", "warning", { code: target?.code, title: target?.title });
   };
 
   // Topic CRUD
-  const handleToggleTopic = (topicId: string) => {
+  const handleToggleTopic = async (topicId: string) => {
     setTopics((prev) => prev.map((t) => (t.id === topicId ? { ...t, completed: !t.completed } : t)));
+    if (isLiveApi) {
+      await apiRequest(`/api/academics/topics/${topicId}/toggle`, { method: "POST" });
+    }
   };
 
-  const handleAddTopic = (newTopic: Omit<StudyTopic, "id" | "completed" | "order_index">) => {
+  const handleAddTopic = async (newTopic: Omit<StudyTopic, "id" | "completed" | "order_index">) => {
+    const orderIdx = topics.filter((t) => t.subject_id === newTopic.subject_id).length + 1;
+    if (isLiveApi) {
+      const created = await apiRequest<StudyTopic>("/api/academics/topics", {
+        method: "POST",
+        body: JSON.stringify({ ...newTopic, order_index: orderIdx }),
+      });
+      setTopics((prev) => [...prev, created]);
+      return;
+    }
     setTopics((prev) => [
       ...prev,
-      {
-        ...newTopic,
-        id: `top-${Date.now()}`,
-        order_index: prev.filter((t) => t.subject_id === newTopic.subject_id).length + 1,
-        completed: false,
-      },
+      { ...newTopic, id: `top-${Date.now()}`, order_index: orderIdx, completed: false },
     ]);
     pushAudit("TOPIC_CREATED", "info", { title: newTopic.title });
   };
 
-  const handleUpdateTopic = (id: string, patch: Partial<Omit<StudyTopic, "id" | "subject_id">>) => {
+  const handleUpdateTopic = async (id: string, patch: Partial<Omit<StudyTopic, "id" | "subject_id">>) => {
+    if (isLiveApi) {
+      const updated = await apiRequest<StudyTopic>(`/api/academics/topics/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      setTopics((prev) => prev.map((t) => (t.id === id ? { ...updated, completed: t.completed } : t)));
+      return;
+    }
     setTopics((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
     pushAudit("TOPIC_UPDATED", "info", { id, title: patch.title });
   };
@@ -271,19 +349,49 @@ export const App: React.FC = () => {
     pushAudit("PDF_UPLOADED", "info", { title: doc.title, status: doc.status });
   };
 
-  const handleModerateDoc = (docId: string, status: "approved" | "rejected") => {
+  const handleModerateDoc = async (docId: string, status: "approved" | "rejected") => {
+    if (isLiveApi) {
+      const updated = await apiRequest<StudyDocument>(`/api/documents/${docId}/moderate`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      setDocuments((prev) => prev.map((d) => (d.id === docId ? updated : d)));
+      return;
+    }
     setDocuments((prev) =>
       prev.map((d) => (d.id === docId ? { ...d, status, is_rag_indexed: status === "approved" } : d))
     );
     pushAudit(status === "approved" ? "PDF_APPROVED" : "PDF_REJECTED", "info", { docId });
   };
 
-  const handleUpdateUser = (id: string, patch: { status?: AccountStatus; role?: UserRole }) => {
+  const handleUpdateUser = async (id: string, patch: { status?: AccountStatus; role?: UserRole }) => {
+    if (isLiveApi) {
+      const updated = await apiRequest<User>(`/api/users/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
+      return;
+    }
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, ...patch } : u)));
     pushAudit("USER_UPDATED", patch.role ? "warning" : "info", { userId: id, ...patch });
   };
 
-  const handleCreateUser = (newUser: { full_name: string; email: string; role: UserRole; semester_label: string }) => {
+  const handleCreateUser = async (newUser: {
+    full_name: string;
+    email: string;
+    password: string;
+    role: UserRole;
+    semester_label: string;
+  }) => {
+    if (isLiveApi) {
+      const created = await apiRequest<User>("/api/users", {
+        method: "POST",
+        body: JSON.stringify({ ...newUser, status: "approved" }),
+      });
+      setUsers((prev) => [created, ...prev]);
+      return;
+    }
     const initials =
       newUser.full_name
         .split(" ")
@@ -311,7 +419,15 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleUpdateSettings = (patch: Partial<SecuritySettings>) => {
+  const handleUpdateSettings = async (patch: Partial<SecuritySettings>) => {
+    if (isLiveApi) {
+      const updated = await apiRequest<SecuritySettings>("/api/security/settings", {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      setSecuritySettings(updated);
+      return;
+    }
     setSecuritySettings((prev) => ({ ...prev, ...patch, updated_at: new Date().toISOString() }));
     pushAudit("SECURITY_SETTINGS_UPDATED", "critical", patch);
   };
@@ -385,7 +501,7 @@ export const App: React.FC = () => {
             />
           )}
           {safePage === "ai-tutor" && <AiTutorPage subjects={subjects} />}
-          {safePage === "exams" && <MockExamsPage exams={PREVIEW_EXAMS} subjects={subjects} />}
+          {safePage === "exams" && <MockExamsPage exams={exams} subjects={subjects} />}
           {safePage === "users" && (
             <UsersPage
               currentUser={user}

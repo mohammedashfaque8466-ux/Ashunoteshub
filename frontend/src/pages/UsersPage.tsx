@@ -7,7 +7,13 @@ interface UsersPageProps {
   currentUser: User;
   users: User[];
   onUpdateUser: (id: string, patch: { status?: AccountStatus; role?: UserRole }) => void;
-  onCreateUser: (newUser: { full_name: string; email: string; role: UserRole; semester_label: string }) => void;
+  onCreateUser: (newUser: {
+    full_name: string;
+    email: string;
+    password: string;
+    role: UserRole;
+    semester_label: string;
+  }) => void;
 }
 
 export const UsersPage: React.FC<UsersPageProps> = ({
@@ -20,6 +26,7 @@ export const UsersPage: React.FC<UsersPageProps> = ({
   const [showModal, setShowModal] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("student");
   const [semester, setSemester] = useState("Semester 1");
 
@@ -37,9 +44,16 @@ export const UsersPage: React.FC<UsersPageProps> = ({
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !email.trim()) return;
-    onCreateUser({ full_name: fullName.trim(), email: email.trim().toLowerCase(), role, semester_label: semester });
+    onCreateUser({
+      full_name: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      password: password || "StudyHub@2026!",
+      role,
+      semester_label: semester,
+    });
     setFullName("");
     setEmail("");
+    setPassword("");
     setRole("student");
     setShowModal(false);
   };
@@ -213,6 +227,17 @@ export const UsersPage: React.FC<UsersPageProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="priya@college.edu"
+                  className="input-obsidian w-full rounded-xl px-3.5 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Initial Password (min 8 chars)</label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
                   className="input-obsidian w-full rounded-xl px-3.5 py-2 text-sm"
                 />
               </div>

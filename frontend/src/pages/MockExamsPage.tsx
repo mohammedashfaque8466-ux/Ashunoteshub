@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Award, CheckCircle2, ClipboardCheck, Clock, RotateCcw, XCircle } from "lucide-react";
+import { apiRequest, IS_LIVE_API } from "../services/api";
 import { ExamResult, MockExam, Subject } from "../types";
 
 interface MockExamsPageProps {
@@ -28,8 +29,21 @@ export const MockExamsPage: React.FC<MockExamsPageProps> = ({ exams, subjects })
     setSecondsLeft(exam.duration_minutes * 60);
   };
 
-  const submitExam = () => {
+  const submitExam = async () => {
     if (!activeExam) return;
+    if (IS_LIVE_API) {
+      try {
+        const elapsed = activeExam.duration_minutes * 60 - secondsLeft;
+        const res = await apiRequest<ExamResult>(`/api/exams/${activeExam.id}/submit`, {
+          method: "POST",
+          body: JSON.stringify({ answers, duration_seconds: Math.max(0, elapsed) }),
+        });
+        setResult(res);
+      } catch (err) {
+        alert(err instanceof Error ? err.message : "Failed to submit exam.");
+      }
+      return;
+    }
     let score = 0;
     const feedback = activeExam.questions.map((q) => {
       const selected = answers[q.id];

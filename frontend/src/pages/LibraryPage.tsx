@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { CheckCircle2, FileText, ShieldCheck, Sparkles, Upload, XCircle } from "lucide-react";
-import { formatBytes, verifyPdfHeaderInBrowser } from "../services/api";
+import { apiRequest, formatBytes, IS_LIVE_API, verifyPdfHeaderInBrowser } from "../services/api";
 import { StudyDocument, Subject, User } from "../types";
 
 interface LibraryPageProps {
@@ -57,11 +57,40 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       return;
     }
 
+    const finalTitle = uploadTitle.trim() || file.name.replace(/\.pdf$/i, "");
+
+    if (IS_LIVE_API) {
+      try {
+        setChecking(true);
+        const form = new FormData();
+        form.append("subject_id", uploadSubject);
+        form.append("title", finalTitle);
+        form.append("file", file);
+        const created = await apiRequest<StudyDocument>("/api/documents/upload", {
+          method: "POST",
+          body: form,
+        });
+        onAddDocument(created);
+        setUploadTitle("");
+        if (fileRef.current) fileRef.current.value = "";
+        setUploadSuccess(
+          created.status === "approved"
+            ? "PDF verified, uploaded to server & indexed for RAG!"
+            : "PDF verified and submitted to the Admin moderation queue."
+        );
+      } catch (err) {
+        setUploadError(err instanceof Error ? err.message : "Upload failed.");
+      } finally {
+        setChecking(false);
+      }
+      return;
+    }
+
     const isPrivileged = user.role !== "student";
     onAddDocument({
       id: `doc-${Date.now()}`,
       subject_id: uploadSubject,
-      title: uploadTitle.trim() || file.name.replace(/\.pdf$/i, ""),
+      title: finalTitle,
       original_filename: file.name,
       file_size_bytes: file.size,
       sha256_checksum: check.sha256 || "verified-sha256-signature",
