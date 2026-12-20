@@ -77,7 +77,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ semesters, onPreviewRegist
             Admin-Controlled • bcrypt • JWT • RAG
           </span>
         </div>
-python ..\database\create_super_admin.py
+
         <div className="grid gap-10 lg:grid-cols-12 items-center">
           {/* Left: Hero + Role Cards mirroring user's design */}
           <div className="lg:col-span-7 space-y-7 animate-fade-in-up">
