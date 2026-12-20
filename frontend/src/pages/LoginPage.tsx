@@ -3,15 +3,20 @@ import { ArrowRight, CheckCircle2, Lock, ShieldCheck, Sparkles, UserPlus } from 
 import { BrandLogo } from "../components/BrandLogo";
 import { ROLE_META } from "../components/RoleBadge";
 import { useAuth } from "../context/AuthContext";
-import { UserRole } from "../types";
+import { Semester, UserRole } from "../types";
 
-export const LoginPage: React.FC = () => {
+interface LoginPageProps {
+  semesters: Semester[];
+  onPreviewRegister: (fullName: string, email: string, semesterLabel: string) => { ok: boolean; message: string };
+}
+
+export const LoginPage: React.FC<LoginPageProps> = ({ semesters, onPreviewRegister }) => {
   const { isLiveApi, loginLive, registerLive, enterPreviewRole } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [semester, setSemester] = useState("Semester 1");
+  const [semester, setSemester] = useState(semesters[0]?.name || "Semester 1");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -23,7 +28,15 @@ export const LoginPage: React.FC = () => {
 
     if (!isLiveApi) {
       if (mode === "register") {
-        setNotice("Preview Mode: Access request simulated! Click any role card on the left to explore the platform.");
+        const res = onPreviewRegister(fullName, email, semester);
+        if (res.ok) {
+          setNotice(res.message);
+          setFullName("");
+          setEmail("");
+          setPassword("");
+        } else {
+          setError(res.message);
+        }
       } else {
         enterPreviewRole("super_admin");
       }
@@ -199,9 +212,11 @@ python ..\database\create_super_admin.py
                         onChange={(e) => setSemester(e.target.value)}
                         className="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm"
                       >
-                        <option value="Semester 1">Semester 1 — Foundations</option>
-                        <option value="Semester 2">Semester 2 — Core Engineering</option>
-                        <option value="Semester 3">Semester 3 — AI & Systems</option>
+                        {semesters.map((s) => (
+                          <option key={s.id} value={s.name}>
+                            {s.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </>
