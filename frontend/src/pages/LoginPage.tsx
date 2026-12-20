@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, CheckCircle2, Lock, ShieldCheck, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, Sparkles, UserPlus } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
 import { ROLE_META } from "../components/RoleBadge";
 import { useAuth } from "../context/AuthContext";
@@ -72,10 +72,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ semesters, onPreviewRegist
         {/* Top brand bar */}
         <div className="mb-10 flex items-center justify-between">
           <BrandLogo />
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 backdrop-blur-md">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            Admin-Controlled • bcrypt • JWT • RAG
-          </span>
         </div>
 
         <div className="grid gap-10 lg:grid-cols-12 items-center">
@@ -127,11 +123,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ semesters, onPreviewRegist
                 );
               })}
             </div>
-            {!isLiveApi && (
-              <p className="text-xs text-slate-400">
-                ✨ <strong className="text-violet-300">Interactive Preview Mode:</strong> Click any role card above to jump right in. Connect <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-cyan-200">VITE_API_URL</code> on Vercel to enable live FastAPI + PostgreSQL auth.
-              </p>
-            )}
           </div>
 
           {/* Right: Auth Portal */}
