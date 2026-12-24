@@ -65,6 +65,10 @@ class UserUpdateRequest(BaseModel):
     semester_label: Optional[str] = Field(default=None, max_length=40)
 
 
+class AdminResetPasswordRequest(BaseModel):
+    new_password: str = Field(min_length=8, max_length=128)
+
+
 # --- Academics ---
 class SemesterCreate(BaseModel):
     name: str = Field(min_length=2, max_length=80)

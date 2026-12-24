@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.security import assert_can_manage_target, hash_password, require_roles
-from app.db.models import User
+from app.db.models import RefreshToken, User
 from app.db.session import get_db
-from app.schemas.api_schemas import AdminCreateUserRequest, UserOut, UserUpdateRequest
+from app.schemas.api_schemas import AdminCreateUserRequest, AdminResetPasswordRequest, UserOut, UserUpdateRequest
 from app.services.audit import log_security_event
 
 router = APIRouter(prefix="/api/users", tags=["User & RBAC Management"])
@@ -145,3 +145,39 @@ def delete_user(
         details={"deleted_email": email},
     )
     return {"message": "User removed."}
+
+
+@router.post("/{user_id}/reset-password")
+def reset_user_password(
+    user_id: UUID,
+    payload: AdminResetPasswordRequest,
+    request: Request,
+    current_user: User = Depends(require_roles("super_admin")),
+    db: Session = Depends(get_db),
+):
+    """Super Admin-only endpoint to reset a member's password and unlock their account."""
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found.")
+
+    target.password_hash = hash_password(payload.new_password)
+    target.failed_attempts = 0
+    target.locked_until = None
+
+    # Revoke active refresh tokens so old sessions are invalidated
+    db.query(RefreshToken).filter(RefreshToken.user_id == target.id, RefreshToken.revoked.is_(False)).update(
+        {"revoked": True}
+    )
+    db.commit()
+
+    log_security_event(
+        db,
+        action="USER_PASSWORD_RESET_BY_SUPER_ADMIN",
+        actor=current_user,
+        target_type="user",
+        target_id=str(target.id),
+        severity="warning",
+        request=request,
+        details={"target_email": target.email},
+    )
+    return {"message": f"Password updated for {target.email}."}
