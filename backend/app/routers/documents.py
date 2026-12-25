@@ -156,3 +156,38 @@ def download_document(
         filename=doc.original_filename,
         headers={"X-Content-Type-Options": "nosniff"},
     )
+
+
+@router.delete("/{doc_id}")
+def delete_document(
+    doc_id: UUID,
+    request: Request,
+    current_user: User = Depends(require_roles("super_admin", "admin")),
+    db: Session = Depends(get_db),
+):
+    doc = db.query(StudyDocument).filter(StudyDocument.id == doc_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    title = doc.title
+    file_path = safe_storage_path(settings.upload_path, doc.stored_filename)
+    if file_path.exists():
+        try:
+            file_path.unlink()
+        except OSError:
+            pass
+
+    db.delete(doc)
+    db.commit()
+
+    log_security_event(
+        db,
+        action="PDF_DELETED",
+        actor=current_user,
+        target_type="document",
+        target_id=str(doc_id),
+        severity="warning",
+        request=request,
+        details={"title": title},
+    )
+    return {"message": "Document deleted."}

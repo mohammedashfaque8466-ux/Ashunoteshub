@@ -364,6 +364,15 @@ export const App: React.FC = () => {
     pushAudit(status === "approved" ? "PDF_APPROVED" : "PDF_REJECTED", "info", { docId });
   };
 
+  const handleDeleteDoc = async (docId: string) => {
+    const target = documents.find((d) => d.id === docId);
+    if (isLiveApi) {
+      await apiRequest(`/api/documents/${docId}`, { method: "DELETE" });
+    }
+    setDocuments((prev) => prev.filter((d) => d.id !== docId));
+    pushAudit("PDF_DELETED", "warning", { docId, title: target?.title });
+  };
+
   const handleUpdateUser = async (id: string, patch: { status?: AccountStatus; role?: UserRole }) => {
     if (isLiveApi) {
       const updated = await apiRequest<User>(`/api/users/${id}`, {
@@ -509,6 +518,7 @@ export const App: React.FC = () => {
               maxUploadMb={securitySettings.max_upload_size_mb}
               onAddDocument={handleAddDocument}
               onModerateDoc={handleModerateDoc}
+              onDeleteDoc={handleDeleteDoc}
             />
           )}
           {safePage === "ai-tutor" && <AiTutorPage subjects={subjects} />}
