@@ -1,6 +1,12 @@
 import React, { useRef, useState } from "react";
-import { CheckCircle2, FileText, ShieldCheck, Sparkles, Upload, XCircle } from "lucide-react";
-import { apiRequest, formatBytes, IS_LIVE_API, verifyPdfHeaderInBrowser } from "../services/api";
+import { CheckCircle2, Download, ExternalLink, FileText, ShieldCheck, Sparkles, Upload, XCircle } from "lucide-react";
+import {
+  apiRequest,
+  fetchDocumentBlobUrl,
+  formatBytes,
+  IS_LIVE_API,
+  verifyPdfHeaderInBrowser,
+} from "../services/api";
 import { StudyDocument, Subject, User } from "../types";
 
 interface LibraryPageProps {
@@ -26,6 +32,8 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  const [localBlobUrls, setLocalBlobUrls] = useState<Record<string, string>>({});
+  const [busyDocId, setBusyDocId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const visibleDocs = documents.filter((doc) => {
@@ -86,9 +94,13 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       return;
     }
 
+    const newDocId = `doc-${Date.now()}`;
+    const objectUrl = URL.createObjectURL(file);
+    setLocalBlobUrls((prev) => ({ ...prev, [newDocId]: objectUrl }));
+
     const isPrivileged = user.role !== "student";
     onAddDocument({
-      id: `doc-${Date.now()}`,
+      id: newDocId,
       subject_id: uploadSubject,
       title: finalTitle,
       original_filename: file.name,
@@ -108,6 +120,43 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         ? "PDF verified (%PDF- header + SHA-256), approved & indexed for RAG!"
         : "PDF verified and submitted to the Admin moderation queue."
     );
+  };
+
+  const handleOpenOrDownload = async (doc: StudyDocument, mode: "open" | "download") => {
+    setUploadError(null);
+    try {
+      setBusyDocId(doc.id);
+      let blobUrl = localBlobUrls[doc.id];
+      let shouldRevoke = false;
+
+      if (!blobUrl) {
+        if (!IS_LIVE_API) {
+          setUploadError("Sample preview PDFs have no stored file. Upload your own PDF above to open or download it.");
+          return;
+        }
+        blobUrl = await fetchDocumentBlobUrl(doc.id);
+        shouldRevoke = true;
+      }
+
+      if (mode === "open") {
+        window.open(blobUrl, "_blank", "noopener,noreferrer");
+      } else {
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = doc.original_filename || `${doc.title}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      if (shouldRevoke) {
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+      }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Could not open or download PDF.");
+    } finally {
+      setBusyDocId(null);
+    }
   };
 
   return (
@@ -234,6 +283,24 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 ) : (
                   <span className="text-slate-500">Not indexed yet</span>
                 )}
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  onClick={() => handleOpenOrDownload(doc, "open")}
+                  disabled={busyDocId === doc.id}
+                  className="flex-1 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] py-2 text-xs font-semibold text-slate-100 inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 text-cyan-300" />
+                  {busyDocId === doc.id ? "Loading..." : "Open PDF"}
+                </button>
+                <button
+                  onClick={() => handleOpenOrDownload(doc, "download")}
+                  disabled={busyDocId === doc.id}
+                  className="flex-1 rounded-xl border border-violet-400/35 bg-violet-500/15 hover:bg-violet-500/25 py-2 text-xs font-semibold text-violet-100 inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download
+                </button>
               </div>
 
               {user.role !== "student" && doc.status === "pending_review" && (

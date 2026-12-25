@@ -71,6 +71,30 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   return (await res.json()) as T;
 }
 
+export async function fetchDocumentBlobUrl(docId: string): Promise<string> {
+  if (!IS_LIVE_API) {
+    throw new Error("LIVE_API_NOT_CONFIGURED");
+  }
+  const token = getStoredToken();
+  const headers = new Headers();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  const res = await fetch(`${API_BASE_URL}/api/documents/${docId}/download`, { headers });
+  if (!res.ok) {
+    let detail = `Could not load PDF (${res.status})`;
+    try {
+      const errBody = await res.json();
+      if (errBody?.detail) detail = String(errBody.detail);
+    } catch {
+      // keep fallback detail
+    }
+    throw new Error(detail);
+  }
+  const blob = await res.blob();
+  return URL.createObjectURL(blob);
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;

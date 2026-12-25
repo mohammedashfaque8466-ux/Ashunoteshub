@@ -377,6 +377,17 @@ export const App: React.FC = () => {
     pushAudit("USER_UPDATED", patch.role ? "warning" : "info", { userId: id, ...patch });
   };
 
+  const handleResetPassword = async (id: string, newPassword: string) => {
+    if (isLiveApi) {
+      await apiRequest(`/api/users/${id}/reset-password`, {
+        method: "POST",
+        body: JSON.stringify({ new_password: newPassword }),
+      });
+      return;
+    }
+    pushAudit("USER_PASSWORD_RESET_BY_SUPER_ADMIN", "warning", { userId: id });
+  };
+
   const handleCreateUser = async (newUser: {
     full_name: string;
     email: string;
@@ -508,6 +519,7 @@ export const App: React.FC = () => {
               users={users}
               onUpdateUser={handleUpdateUser}
               onCreateUser={handleCreateUser}
+              onResetPassword={handleResetPassword}
             />
           )}
           {safePage === "security" && (

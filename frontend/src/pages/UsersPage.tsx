@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Ban, CheckCircle2, Lock, Plus, ShieldCheck, X } from "lucide-react";
+import { Ban, CheckCircle2, KeyRound, Lock, Plus, ShieldCheck, X } from "lucide-react";
 import { RoleBadge } from "../components/RoleBadge";
 import { AccountStatus, User, UserRole } from "../types";
 
@@ -14,6 +14,7 @@ interface UsersPageProps {
     role: UserRole;
     semester_label: string;
   }) => void;
+  onResetPassword: (id: string, newPassword: string) => Promise<void> | void;
 }
 
 export const UsersPage: React.FC<UsersPageProps> = ({
@@ -21,6 +22,7 @@ export const UsersPage: React.FC<UsersPageProps> = ({
   users,
   onUpdateUser,
   onCreateUser,
+  onResetPassword,
 }) => {
   const [filter, setFilter] = useState<"all" | AccountStatus>("all");
   const [showModal, setShowModal] = useState(false);
@@ -29,6 +31,12 @@ export const UsersPage: React.FC<UsersPageProps> = ({
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("student");
   const [semester, setSemester] = useState("Semester 1");
+
+  // Super Admin password reset modal
+  const [resetTarget, setResetTarget] = useState<User | null>(null);
+  const [resetPasswordVal, setResetPasswordVal] = useState("");
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
 
   const filtered = filter === "all" ? users : users.filter((u) => u.status === filter);
   const pendingCount = users.filter((u) => u.status === "pending").length;
@@ -56,6 +64,23 @@ export const UsersPage: React.FC<UsersPageProps> = ({
     setPassword("");
     setRole("student");
     setShowModal(false);
+  };
+
+  const handleResetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetTarget || resetPasswordVal.length < 8) return;
+    setResetBusy(true);
+    try {
+      await onResetPassword(resetTarget.id, resetPasswordVal);
+      setResetNotice(`Password updated for ${resetTarget.email}`);
+      setResetTarget(null);
+      setResetPasswordVal("");
+      setTimeout(() => setResetNotice(null), 4000);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not reset password.");
+    } finally {
+      setResetBusy(false);
+    }
   };
 
   return (
@@ -97,6 +122,13 @@ export const UsersPage: React.FC<UsersPageProps> = ({
           <strong>zero control</strong> over the protected Super Admin account.
         </span>
       </div>
+
+      {resetNotice && (
+        <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200 flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{resetNotice}</span>
+        </div>
+      )}
 
       {/* Directory Table */}
       <div className="glass-panel rounded-3xl overflow-hidden">
@@ -187,6 +219,18 @@ export const UsersPage: React.FC<UsersPageProps> = ({
                               <Ban className="h-3.5 w-3.5" /> Suspend
                             </button>
                           )}
+                          {currentUser.role === "super_admin" && (
+                            <button
+                              onClick={() => {
+                                setResetTarget(u);
+                                setResetPasswordVal("");
+                              }}
+                              title="Set new password"
+                              className="rounded-lg border border-violet-400/35 bg-violet-500/15 hover:bg-violet-500/25 px-2.5 py-1 text-xs font-medium text-violet-200 inline-flex items-center gap-1"
+                            >
+                              <KeyRound className="h-3.5 w-3.5" /> Reset PW
+                            </button>
+                          )}
                         </div>
                       )}
                     </td>
@@ -264,6 +308,44 @@ export const UsersPage: React.FC<UsersPageProps> = ({
               </div>
               <button type="submit" className="btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">
                 Add to Ashustudy Hub
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Reset Password Modal (Super Admin Only) */}
+      {resetTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="glass-panel w-full max-w-md rounded-3xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg font-bold text-white">Reset Member Password</h3>
+              <button onClick={() => setResetTarget(null)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-400 mb-4">
+              Set a new password for <strong className="text-white">{resetTarget.full_name}</strong> ({resetTarget.email}). This also unlocks their account if it was locked.
+            </p>
+            <form onSubmit={handleResetSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">New Password (min 8 characters)</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={resetPasswordVal}
+                  onChange={(e) => setResetPasswordVal(e.target.value)}
+                  placeholder="Enter new password"
+                  className="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={resetBusy}
+                className="btn-primary w-full rounded-xl py-2.5 text-sm font-semibold disabled:opacity-60"
+              >
+                {resetBusy ? "Updating..." : "Save New Password"}
               </button>
             </form>
           </div>
