@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Sidebar } from "./components/Sidebar";
+import { SplashScreen } from "./components/SplashScreen";
 import { TopBar } from "./components/TopBar";
 import { useAuth } from "./context/AuthContext";
 import {
@@ -55,6 +56,7 @@ function loadSaved<T>(key: string, fallback: T): T {
 
 export const App: React.FC = () => {
   const { user, loading, isLiveApi, logout } = useAuth();
+  const [showSplash, setShowSplash] = useState(true);
   const [activePage, setActivePage] = useState<PageId>("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -204,12 +206,8 @@ export const App: React.FC = () => {
     };
   };
 
-  if (loading) {
-    return (
-      <div className="aurora-bg min-h-screen flex items-center justify-center">
-        <div className="text-sm font-medium text-slate-300 animate-pulse">Loading Ashustudy Hub…</div>
-      </div>
-    );
+  if (showSplash || loading) {
+    return <SplashScreen onComplete={() => setShowSplash(false)} />;
   }
 
   if (!user) {
