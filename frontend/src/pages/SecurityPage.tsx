@@ -57,8 +57,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
   }> = [
     { key: "require_admin_approval", title: "Require Admin Approval", desc: "New accounts stay pending until approved." },
     { key: "allow_registration", title: "Allow Self-Registration", desc: "Toggle whether students can submit access requests." },
-    { key: "allow_student_uploads", title: "Allow Student PDF Uploads", desc: "Uploads still require moderator review before RAG." },
-    { key: "ai_tutor_enabled", title: "Enable AI Tutor (Ollama + RAG)", desc: "Pause or resume AI access globally." },
+    { key: "allow_student_uploads", title: "Allow Student PDF Uploads", desc: "Uploads still require moderator review." },
     { key: "maintenance_mode", title: "Maintenance Mode", desc: "Temporarily restrict login to Super Admin only." },
   ];
 

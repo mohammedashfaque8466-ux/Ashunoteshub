@@ -6,7 +6,6 @@ export type PageId =
   | "dashboard"
   | "courses"
   | "library"
-  | "ai-tutor"
   | "exams"
   | "users"
   | "security";

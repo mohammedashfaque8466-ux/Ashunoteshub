@@ -5,8 +5,7 @@ import { PageId } from "../types";
 const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
   dashboard: { title: "Study Command Center", subtitle: "Track progress, review queues, and AI-powered insights." },
   courses: { title: "Courses & Study Topics", subtitle: "Organized by semester with progress tracking & notes." },
-  library: { title: "Secure PDF Library", subtitle: "Magic-byte validated uploads indexed for Ollama + RAG." },
-  "ai-tutor": { title: "AI Study Tutor", subtitle: "Ask grounded questions powered by Ollama + course PDFs." },
+  library: { title: "Secure PDF Library", subtitle: "Magic-byte validated uploads indexed for study." },
   exams: { title: "Mock Exams", subtitle: "Timed checkpoints with instant grading & explanations." },
   users: { title: "Access Control & Approvals", subtitle: "Approve accounts and manage roles with hierarchy locks." },
   security: { title: "Super Admin Security Center", subtitle: "Hardened policies, immutable audit logs & DB backups." },

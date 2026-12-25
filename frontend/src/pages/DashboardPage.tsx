@@ -8,7 +8,6 @@ import {
   FileText,
   Flame,
   ShieldCheck,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { RoleBadge } from "../components/RoleBadge";
@@ -85,16 +84,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <button
-              onClick={() => onNavigate("ai-tutor")}
+              onClick={() => onNavigate("exams")}
               className="btn-primary rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
             >
-              <Sparkles className="h-4 w-4" /> Ask AI Tutor
-            </button>
-            <button
-              onClick={() => onNavigate("exams")}
-              className="rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-2 transition-colors"
-            >
-              <ClipboardCheck className="h-4 w-4 text-cyan-300" /> Take Mock Exam
+              <ClipboardCheck className="h-4 w-4" /> Take Mock Exam
             </button>
           </div>
         </div>

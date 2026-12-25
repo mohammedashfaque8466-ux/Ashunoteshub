@@ -7,7 +7,6 @@ import {
   Lock,
   LogOut,
   ShieldAlert,
-  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -52,7 +51,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       roles: ["super_admin", "admin", "student"],
       badge: user.role !== "student" ? pendingDocsCount : undefined,
     },
-    { id: "ai-tutor", label: "AI Tutor (RAG)", icon: Sparkles, roles: ["super_admin", "admin", "student"] },
     { id: "exams", label: "Mock Exams", icon: ClipboardCheck, roles: ["super_admin", "admin", "student"] },
     {
       id: "users",

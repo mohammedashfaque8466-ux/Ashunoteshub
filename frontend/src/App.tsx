@@ -12,7 +12,6 @@ import {
   PREVIEW_TOPICS,
   PREVIEW_USERS,
 } from "./data/seedData";
-import { AiTutorPage } from "./pages/AiTutorPage";
 import { CoursesPage } from "./pages/CoursesPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LibraryPage } from "./pages/LibraryPage";
@@ -521,7 +520,6 @@ export const App: React.FC = () => {
               onDeleteDoc={handleDeleteDoc}
             />
           )}
-          {safePage === "ai-tutor" && <AiTutorPage subjects={subjects} />}
           {safePage === "exams" && <MockExamsPage exams={exams} subjects={subjects} />}
           {safePage === "users" && (
             <UsersPage
