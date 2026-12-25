@@ -65,7 +65,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const visibleItems = navItems.filter((item) => item.roles.includes(user.role));
 
   const content = (
-    <aside className="flex h-full w-68 flex-col border-r border-white/[0.07] bg-[#080a14]/90 backdrop-blur-xl px-4 py-5">
+    <aside className="flex h-full w-68 flex-col border-r border-red-500/15 bg-[#080204]/92 backdrop-blur-xl px-4 py-5">
       <div className="flex items-center justify-between px-2 mb-7">
         <BrandLogo />
         <button
@@ -94,12 +94,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               className={`group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                 active
-                  ? "bg-gradient-to-r from-violet-600/28 to-cyan-500/12 text-white border border-violet-400/30 shadow-[0_8px_24px_-14px_rgba(124,58,237,0.9)]"
-                  : "text-slate-400 hover:bg-white/[0.045] hover:text-slate-100 border border-transparent"
+                  ? "bg-gradient-to-r from-red-600/30 to-rose-600/10 text-white border border-red-500/40 shadow-[0_8px_24px_-14px_rgba(239,68,68,0.95)]"
+                  : "text-slate-400 hover:bg-red-500/[0.06] hover:text-red-100 border border-transparent"
               }`}
             >
               <span className="flex items-center gap-3">
-                <Icon className={`h-[18px] w-[18px] ${active ? "text-violet-300" : "text-slate-500 group-hover:text-slate-300"}`} />
+                <Icon className={`h-[18px] w-[18px] ${active ? "text-red-400" : "text-slate-500 group-hover:text-red-300"}`} />
                 {item.label}
               </span>
               {item.badge && item.badge > 0 ? (
@@ -115,7 +115,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Current User Role Card */}
       <div className="mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 text-sm font-bold text-white shadow-lg">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-rose-700 text-sm font-bold text-white shadow-[0_0_18px_-4px_rgba(239,68,68,0.85)]">
             {user.avatar_initials}
           </div>
           <div className="min-w-0 flex-1">

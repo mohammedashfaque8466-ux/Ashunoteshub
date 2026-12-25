@@ -61,8 +61,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     <div className="space-y-6 animate-fade-in-up">
       {/* Welcome Banner */}
       <div className="glass-panel rounded-3xl p-6 sm:p-7 relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-violet-600/20 blur-3xl" />
-        <div className="pointer-events-none absolute right-24 -bottom-16 h-48 w-48 rounded-full bg-cyan-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-red-600/25 blur-3xl" />
+        <div className="pointer-events-none absolute right-24 -bottom-16 h-48 w-48 rounded-full bg-rose-600/18 blur-3xl" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div>
             <div className="flex flex-wrap items-center gap-2.5 mb-2">
@@ -156,10 +156,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <span className="text-[11px] font-mono text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
                     {bar.hrs}h
                   </span>
-                  <div className="w-full max-w-[44px] h-full flex items-end rounded-xl bg-white/[0.03] border border-white/[0.05] overflow-hidden p-1">
+                  <div className="w-full max-w-[44px] h-full flex items-end rounded-xl bg-white/[0.03] border border-red-500/15 overflow-hidden p-1">
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className="w-full rounded-lg bg-gradient-to-t from-violet-600 via-indigo-500 to-cyan-400 transition-all duration-500 group-hover:brightness-115 shadow-[0_0_20px_-6px_rgba(99,102,241,0.8)]"
+                      className="w-full rounded-lg bg-gradient-to-t from-red-700 via-red-500 to-rose-400 transition-all duration-500 group-hover:brightness-115 shadow-[0_0_20px_-4px_rgba(239,68,68,0.85)]"
                     />
                   </div>
                   <span className="text-xs font-medium text-slate-400">{bar.day}</span>

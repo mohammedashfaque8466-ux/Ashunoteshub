@@ -64,9 +64,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ semesters, onPreviewRegist
 
   return (
     <div className="aurora-bg min-h-screen flex flex-col relative overflow-hidden">
-      <div className="dot-grid absolute inset-0 pointer-events-none opacity-60" />
-      <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-violet-600/20 blur-[110px] animate-pulse-glow" />
-      <div className="pointer-events-none absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-cyan-500/15 blur-[120px] animate-pulse-glow" />
+      <div className="dot-grid absolute inset-0 pointer-events-none opacity-65" />
+      <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-red-600/25 blur-[110px] animate-pulse-glow" />
+      <div className="pointer-events-none absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-rose-600/18 blur-[120px] animate-pulse-glow" />
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-10 lg:px-8">
         {/* Top brand bar */}
@@ -78,8 +78,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ semesters, onPreviewRegist
           {/* Left: Hero + Role Cards mirroring user's design */}
           <div className="lg:col-span-7 space-y-7 animate-fade-in-up">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-200 mb-5">
-                <Sparkles className="h-3.5 w-3.5" /> Next-Gen Personal Study Command Center
+              <div className="inline-flex items-center gap-2 rounded-full border border-red-500/35 bg-red-500/10 px-3 py-1 font-mono text-[11px] font-medium text-red-300 mb-5">
+                <Sparkles className="h-3.5 w-3.5" /> // ROOT ACCESS • STUDY COMMAND TERMINAL
               </div>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
                 Master every semester inside <span className="text-gradient">Ashustudy Hub</span>.

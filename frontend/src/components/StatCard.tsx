@@ -9,8 +9,8 @@ interface StatCardProps {
 }
 
 const ACCENT_MAP = {
-  violet: "from-violet-500/20 to-indigo-500/5 border-violet-400/25 text-violet-300",
-  cyan: "from-cyan-500/20 to-sky-500/5 border-cyan-400/25 text-cyan-300",
+  violet: "from-red-500/25 to-rose-500/5 border-red-400/30 text-red-300",
+  cyan: "from-rose-500/20 to-red-900/10 border-rose-400/25 text-rose-300",
   emerald: "from-emerald-500/20 to-teal-500/5 border-emerald-400/25 text-emerald-300",
   amber: "from-amber-500/20 to-orange-500/5 border-amber-400/25 text-amber-300",
   pink: "from-pink-500/20 to-rose-500/5 border-pink-400/25 text-pink-300",

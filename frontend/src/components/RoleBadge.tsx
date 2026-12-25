@@ -17,8 +17,8 @@ export const ROLE_META: Record<
     label: "Super Admin – You",
     shortLabel: "Super Admin",
     icon: Crown,
-    badgeClass: "bg-violet-500/15 text-violet-300 border-violet-400/35",
-    iconBoxClass: "bg-violet-600/30 border-violet-400/40 text-violet-200 shadow-[0_0_24px_-6px_rgba(124,58,237,0.85)]",
+    badgeClass: "bg-red-500/15 text-red-300 border-red-400/40",
+    iconBoxClass: "bg-red-600/25 border-red-400/45 text-red-200 shadow-[0_0_24px_-6px_rgba(239,68,68,0.9)]",
     description: "Create users, approve accounts, manage permissions, subjects, semesters, backups and security settings.",
   },
   admin: {
