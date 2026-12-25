@@ -3,7 +3,7 @@ import { Menu, ShieldCheck, Wifi, WifiOff } from "lucide-react";
 import { PageId } from "../types";
 
 const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
-  dashboard: { title: "Study Command Center", subtitle: "Track progress, review queues, and AI-powered insights." },
+  dashboard: { title: "Study Command Center", subtitle: "" },
   courses: { title: "Courses & Study Topics", subtitle: "Organized by semester with progress tracking & notes." },
   library: { title: "Secure PDF Library", subtitle: "Magic-byte validated uploads indexed for study." },
   exams: { title: "Mock Exams", subtitle: "Timed checkpoints with instant grading & explanations." },
@@ -20,7 +20,7 @@ interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({ activePage, isLiveApi, onOpenMobile }) => {
   const info = PAGE_TITLES[activePage];
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#06070d]/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-red-500/15 bg-[#050203]/80 backdrop-blur-xl">
       <div className="flex items-center justify-between gap-4 px-5 py-4 lg:px-8">
         <div className="flex items-center gap-3 min-w-0">
           <button
