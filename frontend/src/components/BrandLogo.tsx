@@ -27,9 +27,6 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ compact = false }) => {
           <div className="font-display text-[17px] font-bold tracking-tight text-white">
             Ashu<span className="text-gradient">study</span> Hub
           </div>
-          <div className="font-mono text-[10px] font-semibold tracking-widest text-red-400/90 uppercase">
-            // CYBER STUDY OS
-          </div>
         </div>
       )}
     </div>
