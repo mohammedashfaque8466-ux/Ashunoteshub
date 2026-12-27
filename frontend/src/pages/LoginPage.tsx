@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, CheckCircle2, Lock, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, UserPlus } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
 import { ROLE_META } from "../components/RoleBadge";
 import { useAuth } from "../context/AuthContext";
@@ -78,9 +78,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ semesters, onPreviewRegist
           {/* Left: Hero + Role Cards mirroring user's design */}
           <div className="lg:col-span-7 space-y-7 animate-fade-in-up">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-red-500/35 bg-red-500/10 px-3 py-1 font-mono text-[11px] font-medium text-red-300 mb-5">
-                <Sparkles className="h-3.5 w-3.5" /> // ROOT ACCESS • STUDY COMMAND TERMINAL
-              </div>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
                 Master every semester inside <span className="text-gradient">Ashustudy Hub</span>.
               </h1>
