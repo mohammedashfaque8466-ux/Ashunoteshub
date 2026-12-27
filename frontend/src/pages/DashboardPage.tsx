@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   BookOpen,
   CheckCircle2,
-  ClipboardCheck,
   Clock,
   FileText,
   Flame,
@@ -79,15 +78,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 ? "You have full command over semesters, subjects, user approvals, security policies, and PostgreSQL backups."
                 : user.role === "admin"
                 ? "Moderate pending student PDFs, help approved users, and keep study resources organized."
-                : "Continue your assigned courses, quiz yourself with mock exams, and ask the Ollama + RAG tutor."}
+                : "Continue your assigned courses, study topics, and download verified PDFs."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <button
-              onClick={() => onNavigate("exams")}
+              onClick={() => onNavigate("library")}
               className="btn-primary rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
             >
-              <ClipboardCheck className="h-4 w-4" /> Take Mock Exam
+              <FileText className="h-4 w-4" /> Open PDF Library
             </button>
           </div>
         </div>

@@ -6,7 +6,6 @@ import { useAuth } from "./context/AuthContext";
 import {
   PREVIEW_AUDIT_LOGS,
   PREVIEW_DOCUMENTS,
-  PREVIEW_EXAMS,
   PREVIEW_SECURITY_SETTINGS,
   PREVIEW_SEMESTERS,
   PREVIEW_SUBJECTS,
@@ -17,14 +16,12 @@ import { CoursesPage } from "./pages/CoursesPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { LoginPage } from "./pages/LoginPage";
-import { MockExamsPage } from "./pages/MockExamsPage";
 import { SecurityPage } from "./pages/SecurityPage";
 import { UsersPage } from "./pages/UsersPage";
 import { apiRequest } from "./services/api";
 import {
   AccountStatus,
   AuditLog,
-  MockExam,
   PageId,
   SecuritySettings,
   Semester,
@@ -71,7 +68,6 @@ export const App: React.FC = () => {
     isLiveApi ? [] : loadSaved(STORAGE_KEYS.topics, PREVIEW_TOPICS)
   );
   const [documents, setDocuments] = useState<StudyDocument[]>(() => (isLiveApi ? [] : PREVIEW_DOCUMENTS));
-  const [exams, setExams] = useState<MockExam[]>(() => (isLiveApi ? [] : PREVIEW_EXAMS));
   const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(() =>
     isLiveApi ? PREVIEW_SECURITY_SETTINGS : loadSaved(STORAGE_KEYS.securitySettings, PREVIEW_SECURITY_SETTINGS)
   );
@@ -86,17 +82,15 @@ export const App: React.FC = () => {
 
     const loadLiveData = async () => {
       try {
-        const [sems, subjs, docs, exList] = await Promise.all([
+        const [sems, subjs, docs] = await Promise.all([
           apiRequest<Semester[]>("/api/academics/semesters"),
           apiRequest<Subject[]>("/api/academics/subjects"),
           apiRequest<StudyDocument[]>("/api/documents"),
-          apiRequest<MockExam[]>("/api/exams"),
         ]);
         if (cancelled) return;
         setSemesters(sems);
         setSubjects(subjs);
         setDocuments(docs);
-        setExams(exList);
 
         const topicArrays = await Promise.all(
           subjs.map((s) => apiRequest<StudyTopic[]>(`/api/academics/subjects/${s.id}/topics`))
@@ -518,7 +512,6 @@ export const App: React.FC = () => {
               onDeleteDoc={handleDeleteDoc}
             />
           )}
-          {safePage === "exams" && <MockExamsPage exams={exams} subjects={subjects} />}
           {safePage === "users" && (
             <UsersPage
               currentUser={user}

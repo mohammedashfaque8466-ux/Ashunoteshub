@@ -35,7 +35,7 @@ export const ROLE_META: Record<
     icon: GraduationCap,
     badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-400/35",
     iconBoxClass: "bg-emerald-600/25 border-emerald-400/40 text-emerald-200 shadow-[0_0_24px_-6px_rgba(16,185,129,0.8)]",
-    description: "Access assigned courses, upload permitted PDFs, study topics, ask AI questions and take mock exams.",
+    description: "Access assigned courses, upload permitted PDFs, study topics and download verified notes.",
   },
 };
 

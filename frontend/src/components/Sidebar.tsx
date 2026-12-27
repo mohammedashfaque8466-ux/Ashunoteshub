@@ -1,7 +1,6 @@
 import React from "react";
 import {
   BookOpen,
-  ClipboardCheck,
   FileText,
   LayoutDashboard,
   Lock,
@@ -51,7 +50,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       roles: ["super_admin", "admin", "student"],
       badge: user.role !== "student" ? pendingDocsCount : undefined,
     },
-    { id: "exams", label: "Mock Exams", icon: ClipboardCheck, roles: ["super_admin", "admin", "student"] },
     {
       id: "users",
       label: "Users & Approvals",
